@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Hotel | Room Booking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="header">
+    <div class="shell">
+      <a class="brand" href="{{ url_for('index') }}">HARBOR HOTEL</a>
+      <span>Room booking</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <h1>Reserve your stay.</h1>
+      <p>Choose your room and dates, then find your reservation in the booking list.</p>
+    </section>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="notice {{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% if db_error %}
+      <div class="notice error" role="alert">{{ db_error }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <h2>New booking</h2>
+      <form method="post" action="{{ url_for('book') }}">
+        <div class="form-grid">
+          <div class="field">
+            <label for="check_in">Check-in</label>
+            <input id="check_in" name="check_in" type="date" required>
+          </div>
+          <div class="field">
+            <label for="check_out">Check-out</label>
+            <input id="check_out" name="check_out" type="date" required>
+          </div>
+          <div class="field">
+            <label for="name">Guest name</label>
+            <input id="name" name="name" type="text" placeholder="Your name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" placeholder="Your phone number" maxlength="32" required>
+          </div>
+          <div class="field wide">
+            <label for="room">Room</label>
+            <select id="room" name="room" required>
+              <option value="" selected disabled>Select a room</option>
+              {% for number, description in rooms.items() %}
+                <option value="{{ number }}">{{ number }} — {{ description }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" {% if db_error %}disabled{% endif %}>Confirm booking</button>
+        <p class="hint">Classroom demo only. Please use fictional contact information.</p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Current bookings</h2>
+        {% if not db_error %}
+          <span class="count">{{ bookings|length }} reservations</span>
+        {% endif %}
+      </div>
+      {% if db_error %}
+        <p>Try again when the database connection is restored.</p>
+      {% elif bookings %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Guest</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Room</th></tr></thead>
+            <tbody>
+              {% for check_in, check_out, name, rooms_booked in bookings %}
+                <tr>
+                  <td>{{ name }}</td><td>{{ check_in }}</td><td>{{ check_out }}</td>
+                  <td>{{ rooms_booked|join(', ') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>No bookings yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="shell">Web App Design 5 · Flask + PostgreSQL Demo</footer>
+</body>
+</html>
